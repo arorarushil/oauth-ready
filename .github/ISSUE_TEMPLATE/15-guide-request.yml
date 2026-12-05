@@ -1,0 +1,26 @@
+name: Guide request
+description: Ask the agent to research an app and generate its OAuth setup guide
+title: "Guide request: "
+labels: ["guide-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        An agent will research this app's OAuth setup and approval path and publish a guide to the library.
+        It reads public documentation only; anything it cannot source is marked **Unverified**.
+  - type: input
+    id: app
+    attributes:
+      label: App name or website
+      description: "e.g. Linear or https://linear.app"
+      placeholder: "Linear"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What are you building? (optional)
+      description: One line helps the agent focus on the scopes you actually need.
+      placeholder: "An AI agent that files issues from support chats"
+    validations:
+      required: false
