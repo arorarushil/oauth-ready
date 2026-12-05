@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   generate:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'guide-request')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'guide-request') || startsWith(github.event.issue.title, 'Guide request:')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
