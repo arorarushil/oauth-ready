@@ -61,7 +61,7 @@
     <li><b>Write.</b> A model synthesizes the guide into the same JSON schema as the hand-researched guides, citing the fetched URLs. It is instructed to mark anything it could not source as <b>Unverified</b>.</li>
     <li><b>Check.</b> Every cited link is re-fetched; dead links are dropped. The guide is committed to the repository and appears in the library as <b>AI-generated · awaiting review</b>, and the request issue gets the link in a comment.</li>
   </ol>
-  <p>Everything runs on free tiers: GitHub Pages hosts the site, GitHub Actions is the compute, GitHub Models is the inference. There is no server and there are no secrets in the repository.</p>
+  <p>Everything runs on free tiers: GitHub Pages hosts the site, GitHub Actions is the compute, and inference runs against a keyless free endpoint (Pollinations by default; the endpoint and model are configurable, and GitHub Models was the original default until it was retired in July 2026). There is no server and there are no secrets in the repository.</p>
 
   <h2>6. What it deliberately does not do</h2>
   <ul class="clean">
