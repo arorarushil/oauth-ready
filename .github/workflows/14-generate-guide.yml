@@ -1,0 +1,40 @@
+name: Generate guide
+
+on:
+  issues:
+    types: [opened, edited]
+  workflow_dispatch:
+    inputs:
+      app_query:
+        description: "App name or website to research"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  models: read
+
+concurrency:
+  group: guide-generation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'guide-request')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the research agent
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          APP_QUERY: ${{ inputs.app_query }}
+        run: python3 agent/generate.py
