@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request a guide — OAuth Ready</title>
+<meta name="description" content="Submit any app name or website. An agent investigates its OAuth setup and approval path and publishes a shareable guide in minutes.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html"><span class="mark">OAuth</span> Ready</a>
+    <nav class="main">
+      <a href="index.html">Library</a>
+      <a href="request.html" class="active">Request a guide</a>
+      <a href="about.html">How it works</a>
+      <a href="https://github.com/arorarushil/oauth-ready" target="_blank" rel="noopener">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero" style="padding-bottom:0">
+    <h1>Request a guide for any app.</h1>
+    <p>Type an app name or paste its website. An agent finds the provider's developer portal, reads the OAuth and review documentation, checks every link it cites, and publishes a guide to the library — usually in two to five minutes.</p>
+  </div>
+
+  <div class="req-grid">
+    <form class="req-form" id="reqform">
+      <label for="app">App name or website</label>
+      <input id="app" name="app" type="text" placeholder="e.g. Linear or https://linear.app" required autocomplete="off">
+      <label for="ctx">What are you building? (optional)</label>
+      <textarea id="ctx" name="ctx" rows="3" placeholder="e.g. an AI agent that files issues from support chats. Helps the agent focus on the scopes you actually need."></textarea>
+      <div style="margin-top:18px">
+        <button class="btn primary" type="submit">Send the agent to work</button>
+      </div>
+      <p id="hint" style="font-size:13px;color:var(--ink-3);margin:14px 0 0">
+        This opens a pre-filled GitHub issue — that is the job ticket the agent picks up. You need a GitHub account to file it, and you can watch the agent work in the issue comments.
+      </p>
+    </form>
+
+    <div>
+      <h2 style="font-size:18px;margin:0 0 10px">What happens next</h2>
+      <ol class="how">
+        <li><b>Your request becomes an issue</b> with the <code>guide-request</code> label in the source repository.</li>
+        <li><b>A GitHub Actions agent wakes up.</b> It normalizes the app name, hunts for the developer portal (including <code>llms.txt</code> indexes where providers publish them), and fetches the OAuth, review and verification pages it finds.</li>
+        <li><b>It writes the guide</b> with the same structure as the hand-researched ones: difficulty tier by scenario, hands-on time vs approval wait, requirements, gotchas, and the agent/human split. Claims it cannot source are marked <b>Unverified</b> instead of being presented as fact.</li>
+        <li><b>It comments on your issue</b> with the shareable guide link, and the guide appears in the library marked <b>AI-generated · awaiting review</b> until a human checks it.</li>
+      </ol>
+      <h2 style="font-size:18px;margin:22px 0 10px">Honest limits</h2>
+      <ul class="how">
+        <li>The agent reads public documentation. It does not create accounts, so steps behind a provider login are reported from docs, not from doing.</li>
+        <li>Free-tier inference limits apply; if generation fails, the issue gets a comment saying so, with the raw research links attached.</li>
+        <li>Reviews and timelines change. Every guide shows the date it was last checked.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">The request flow is a GitHub issue on purpose: it is public, auditable, and doubles as the work queue.</div>
+</footer>
+
+<script>
+document.getElementById("reqform").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var app = document.getElementById("app").value.trim();
+  var ctx = document.getElementById("ctx").value.trim();
+  if (!app) return;
+  var url = "https://github.com/arorarushil/oauth-ready/issues/new"
+    + "?template=guide-request.yml"
+    + "&title=" + encodeURIComponent("Guide request: " + app.slice(0, 80));
+  if (ctx) url += "&context=" + encodeURIComponent(ctx.slice(0, 500));
+  window.open(url, "_blank", "noopener");
+});
+</script>
+</body>
+</html>

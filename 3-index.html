@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OAuth Ready — OAuth app setup and approval guides for agent builders</title>
+<meta name="description" content="How hard is it to register an OAuth app with Slack, Google, Meta, Shopify, Notion or GitHub, and how long does approval take? Researched guides, plus live agent research for any other app.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html"><span class="mark">OAuth</span> Ready</a>
+    <nav class="main">
+      <a href="index.html" class="active">Library</a>
+      <a href="request.html">Request a guide</a>
+      <a href="about.html">How it works</a>
+      <a href="https://github.com/arorarushil/oauth-ready" target="_blank" rel="noopener">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Know what an OAuth app will cost you before you build on it.</h1>
+    <p>Some providers hand you a client ID in a minute. Others want a verified business, a security assessment and six weeks. These guides tell you which is which — with the sources to prove it — and what an agent can do for you versus where you have to step in.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="request.html">Request a guide for any app</a>
+      <a class="btn ghost" href="about.html">How guides are made</a>
+    </div>
+  </div>
+
+  <div class="notebox">
+    <b>First question first: do you need your own OAuth app at all?</b>
+    If you build on Composio, it provides managed OAuth apps for 139 toolkits. Check the
+    <a href="https://docs.composio.dev/toolkits/managed-auth" target="_blank" rel="noopener">managed OAuth apps list</a>
+    before doing any of the work below. You only need this library when you bring your own provider app.
+  </div>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search apps, e.g. Slack or Google" aria-label="Search guides">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="count" style="font-size:13px;color:var(--ink-3);margin-bottom:10px"></div>
+  <div class="cards" id="cards"></div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    Guides are dated and carry their evidence. “Verified” means the claim was read on the linked official page on the date shown; “Unverified” means no official source confirmed it.
+    Built as a take-home assignment. Not affiliated with any provider listed.
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

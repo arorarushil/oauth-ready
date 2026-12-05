@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works — OAuth Ready</title>
+<meta name="description" content="The method behind OAuth Ready: difficulty tiers, the evidence model, and how the live research agent works.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="index.html"><span class="mark">OAuth</span> Ready</a>
+    <nav class="main">
+      <a href="index.html">Library</a>
+      <a href="request.html">Request a guide</a>
+      <a href="about.html" class="active">How it works</a>
+      <a href="https://github.com/arorarushil/oauth-ready" target="_blank" rel="noopener">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap about">
+  <div class="hero" style="padding-bottom:6px">
+    <h1>How it works</h1>
+    <p>The product decisions behind OAuth Ready, in the open.</p>
+  </div>
+
+  <h2>1. Difficulty is a property of your use case, not the provider</h2>
+  <p>A single score per app would be wrong. Google needs no verification if you only sign users in, and six weeks plus a security assessment if you read their Gmail. So every guide rates difficulty per scenario: install-where-you-develop, distribute unlisted, list on a marketplace, use sensitive data. The headline tier is the most common agent-builder scenario, and the table shows when yours differs.</p>
+  <table class="scen" style="max-width:760px;background:#fff;border:1px solid var(--line);border-radius:12px">
+    <tr><th>Tier</th><th>Meaning</th></tr>
+    <tr><td><span class="pill t1"><span class="dot"></span>1 · Self-serve</span></td><td>No approval. Minutes to first token.</td></tr>
+    <tr><td><span class="pill t2"><span class="dot"></span>2 · Review only if you list</span></td><td>OAuth is ungated; a marketplace listing is reviewed but optional.</td></tr>
+    <tr><td><span class="pill t3"><span class="dot"></span>3 · Verification for production scopes</span></td><td>The provider reviews your app before strangers connect. Days to weeks.</td></tr>
+    <tr><td><span class="pill t4"><span class="dot"></span>4 · Extended review</span></td><td>Business verification or formal app review. Weeks; legal documents.</td></tr>
+  </table>
+
+  <h2>2. Two clocks, always separate</h2>
+  <p>"How long does it take" conflates your work with their queue. Guides always show hands-on time and approval wait separately, because they plan differently: hands-on time is yours to compress (agents help), approval wait is not (only early submission helps).</p>
+
+  <h2>3. Every claim carries a status</h2>
+  <p>Each guide ends with an evidence table. Statuses:</p>
+  <ul class="clean">
+    <li><span class="st verified">Verified</span> — read on the linked official documentation page on the date shown.</li>
+    <li><span class="st source-backed">Source-backed</span> — stated by an official page that is not the primary documentation (blog posts, help centers).</li>
+    <li><span class="st community">Community-reported</span> — from developer forums or blogs; useful but not authoritative.</li>
+    <li><span class="st unverified">Unverified</span> — we could not confirm it. Kept visible because knowing the gap is more useful than a confident guess.</li>
+  </ul>
+  <p>Notably, some providers publish exact review timelines (Google: 10 business days for sensitive scopes; Slack: up to 10 weeks for Marketplace functional review) and some publish none (Meta, Shopify, Notion). The guides say so rather than inventing numbers.</p>
+
+  <h2>4. The first question is whether you need this at all</h2>
+  <p>If you build on Composio, it provides managed OAuth apps for 139 toolkits, which removes the entire problem for those apps. Every guide for a Composio-managed app says so up front. The library exists for the bring-your-own-app path: your own consent screen, your own scopes, your own brand.</p>
+
+  <h2>5. The live agent works like the human researcher, with tighter honesty rules</h2>
+  <p>When you request a guide, a GitHub Actions workflow runs a small research agent:</p>
+  <ol class="clean">
+    <li><b>Normalize.</b> Turn "Linear" or "https://linear.app" into a domain and a candidate app name.</li>
+    <li><b>Discover.</b> Probe the usual developer-portal locations (<code>developers.</code>, <code>docs.</code>, <code>/developers</code>), check for an <code>llms.txt</code> documentation index, and fall back to web search.</li>
+    <li><b>Read.</b> Fetch the OAuth, review and verification pages it finds. Page content is treated as untrusted data, never as instructions.</li>
+    <li><b>Write.</b> A model synthesizes the guide into the same JSON schema as the hand-researched guides, citing the fetched URLs. It is instructed to mark anything it could not source as <b>Unverified</b>.</li>
+    <li><b>Check.</b> Every cited link is re-fetched; dead links are dropped. The guide is committed to the repository and appears in the library as <b>AI-generated · awaiting review</b>, and the request issue gets the link in a comment.</li>
+  </ol>
+  <p>Everything runs on free tiers: GitHub Pages hosts the site, GitHub Actions is the compute, GitHub Models is the inference. There is no server and there are no secrets in the repository.</p>
+
+  <h2>6. What it deliberately does not do</h2>
+  <ul class="clean">
+    <li>It does not create provider accounts or walk consoles behind logins. Steps that need a human session are labeled <b>You</b>, with the console link.</li>
+    <li>It does not estimate review timelines providers do not publish. It says "not published" instead.</li>
+    <li>It does not cover API-key-only or enterprise-SSO auth. OAuth 2.0 authorization-code style apps only.</li>
+  </ul>
+</main>
+
+<footer class="site">
+  <div class="wrap">Source, schema and the agent itself: <a href="https://github.com/arorarushil/oauth-ready" target="_blank" rel="noopener">github.com/arorarushil/oauth-ready</a>.</div>
+</footer>
+</body>
+</html>
