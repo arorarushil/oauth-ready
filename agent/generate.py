@@ -218,9 +218,9 @@ def pick_pages(pages):
     return picked or [p for _, p in scored[:2]]
 
 
-def llm_json(messages, max_tokens=4000):
+def llm_json(messages, max_tokens=4000, model=None):
     payload = {
-        "model": MODEL,
+        "model": model or MODEL,
         "messages": messages,
         "temperature": 0.2,
         "max_tokens": max_tokens,
@@ -234,12 +234,16 @@ def llm_json(messages, max_tokens=4000):
     )
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
-            data = json.loads(r.read().decode())
+            status = getattr(r, "status", 200)
+            raw = r.read().decode(errors="replace")
+        if not raw.strip():
+            return None, "models API returned an empty body (HTTP %s, model %s)" % (status, model or MODEL)
+        data = json.loads(raw)
         return data["choices"][0]["message"]["content"], None
     except urllib.error.HTTPError as e:
-        return None, "models API HTTP %s: %s" % (e.code, e.read()[:300])
+        return None, "models API HTTP %s (model %s): %s" % (e.code, model or MODEL, e.read()[:300])
     except Exception as e:
-        return None, "models API error: %s" % e
+        return None, "models API error (model %s): %s" % (model or MODEL, e)
 
 
 SCHEMA_HINT = """
@@ -442,6 +446,14 @@ def main():
             p["text"] = p["text"][:2500]
         messages = build_prompt(norm["name"], norm["domain"], picked[:3], composio_hit, composio_slug)
         content, err = llm_json(messages)
+    if err:
+        for fb in ("openai/gpt-4o-mini", "openai/gpt-4.1-mini", "openai/gpt-4.1"):
+            if fb == MODEL:
+                continue
+            log("trying fallback model %s" % fb)
+            content, err = llm_json(messages, model=fb)
+            if not err:
+                break
     if err:
         links = "\n".join("- " + p["url"] for p in picked)
         comment_on_issue("Generation failed at the inference step (`%s`). Raw research links:\n%s" % (err, links))
