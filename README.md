@@ -33,7 +33,7 @@ Every guide ends with an **evidence table**: each load-bearing claim links its s
 
 1. A developer submits an app name or website via the [request page](https://arorarushil.github.io/oauth-ready/request.html), which files a pre-labeled GitHub issue — the issue *is* the work queue: public, auditable, with the agent's progress in comments.
 2. The workflow's agent normalizes the input, probes the provider's usual developer-portal locations, checks for an `llms.txt` documentation index, and falls back to web search. It fetches the OAuth, review and verification pages it finds.
-3. A model (GitHub Models, free tier, `models: read` permission — no API keys anywhere) synthesizes the guide into the same JSON schema as the hand-researched guides. Page content is passed as untrusted data; the model is instructed to cite only fetched URLs and to mark anything unsourced as Unverified.
+3. A model (default: the keyless free tier of Pollinations, no API keys anywhere; endpoint, model and optional key are configurable via `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` — GitHub Models, the original default, was retired on 2026-07-30) synthesizes the guide into the same JSON schema as the hand-researched guides. Page content is passed as untrusted data; the model is instructed to cite only fetched URLs and to mark anything unsourced as Unverified.
 4. Every cited link is re-fetched; dead links downgrade the claim to Unverified. The guide is committed to this repository and appears on the site as **AI-generated · awaiting review** until a human checks it. The issue gets a comment with the shareable guide link.
 
 ## Setup
