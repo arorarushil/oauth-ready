@@ -35,6 +35,7 @@ UA = {"User-Agent": "oauth-ready-agent/1.0 (+https://github.com/arorarushil/oaut
 MODELS_URL = os.environ.get("LLM_BASE_URL", "https://text.pollinations.ai/openai")
 MODEL = os.environ.get("LLM_MODEL", "openai")
 TOKEN = os.environ.get("LLM_API_KEY", "")
+GH_TOKEN = os.environ.get("GITHUB_TOKEN", "")  # used only to comment back on the request issue
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
 PAGES_BASE = ""
 if REPO:
@@ -456,12 +457,13 @@ def git_commit_push(slug, app_name):
 
 def comment_on_issue(body):
     num = os.environ.get("ISSUE_NUMBER")
-    if not num or not REPO or not TOKEN:
+    if not num or not REPO or not GH_TOKEN:
+        log("issue comment skipped: no issue number or GITHUB_TOKEN in env")
         return
     url = "https://api.github.com/repos/%s/issues/%s/comments" % (REPO, num)
     req = urllib.request.Request(
         url, data=json.dumps({"body": body}).encode(),
-        headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json",
+        headers={"Authorization": "Bearer " + GH_TOKEN, "Accept": "application/vnd.github+json",
                  "Content-Type": "application/json"},
         method="POST")
     try:
