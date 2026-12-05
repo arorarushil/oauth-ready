@@ -42,7 +42,7 @@ if REPO:
     PAGES_BASE = "https://%s.github.io/%s/" % (owner.lower(), repo)
 
 MAX_PAGES = 4
-PAGE_CHARS = 5000
+PAGE_CHARS = 2000  # the keyless endpoint caps prompts at 16k chars
 LOG = []
 
 
@@ -238,6 +238,7 @@ def llm_json(messages, max_tokens=4000, model=None):
         headers["Authorization"] = "Bearer " + TOKEN
     last_err = "LLM API failed"
     for attempt in range(3):
+        throttle_llm()
         req = urllib.request.Request(
             MODELS_URL, data=json.dumps(payload).encode(), headers=headers, method="POST")
         try:
@@ -271,6 +272,37 @@ def llm_json(messages, max_tokens=4000, model=None):
         except Exception as e:
             return None, "LLM API error: %s" % e
     return None, last_err
+
+
+_LAST_CALL = [0.0]
+
+
+def throttle_llm():
+    """The keyless endpoint allows 1 request per 45s per IP; space calls out."""
+    gap = time.time() - _LAST_CALL[0]
+    if gap < 47:
+        wait = 48 - gap
+        log("spacing LLM calls: waiting %ds (keyless tier limit)" % int(wait))
+        time.sleep(wait)
+    _LAST_CALL[0] = time.time()
+
+
+def extract_json(content):
+    """Parse one JSON object from model output, tolerating prose and fences."""
+    if not content:
+        return None
+    c = content.strip()
+    candidates = [c, re.sub(r"^```(?:json)?\s*|\s*```$", "", c, flags=re.M).strip()]
+    start = c.find("{")
+    end = c.rfind("}")
+    if start != -1 and end > start:
+        candidates.append(c[start:end + 1])
+    for cand in candidates:
+        try:
+            return json.loads(cand)
+        except Exception:
+            pass
+    return None
 
 
 SCHEMA_HINT = """
@@ -470,23 +502,21 @@ def main():
     if err:
         log(err + "; retrying with a smaller evidence bundle")
         for p in picked:
-            p["text"] = p["text"][:2500]
-        messages = build_prompt(norm["name"], norm["domain"], picked[:3], composio_hit, composio_slug)
+            p["text"] = p["text"][:1200]
+        messages = build_prompt(norm["name"], norm["domain"], picked[:2], composio_hit, composio_slug)
         content, err = llm_json(messages)
     if err:
         links = "\n".join("- " + p["url"] for p in picked)
         comment_on_issue("Generation failed at the inference step (`%s`). Raw research links:\n%s" % (err, links))
         sys.exit(1)
 
-    try:
-        guide = json.loads(re.sub(r"^```(json)?|```$", "", content.strip(), flags=re.M))
-    except Exception:
+    guide = extract_json(content)
+    if guide is None:
         log("model output was not JSON; retrying once")
         messages.append({"role": "user", "content": "Your previous reply was not valid JSON. Reply with only the JSON object."})
         content, err = llm_json(messages)
-        try:
-            guide = json.loads(content)
-        except Exception:
+        guide = extract_json(content) if not err else None
+        if guide is None:
             comment_on_issue("Generation produced invalid JSON twice. The fetched sources are in the workflow logs.")
             sys.exit(1)
 
