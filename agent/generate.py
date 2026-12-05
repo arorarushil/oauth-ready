@@ -7,8 +7,11 @@ Reads an app name or website (workflow_dispatch input `app_query`, or a
 OAuth documentation, and writes a guide into data/guides.json using the same
 schema as the hand-researched guides.
 
-Inference: GitHub Models (free tier) via the workflow's GITHUB_TOKEN granted
-`models: read`. No other credentials exist in this environment, by design.
+Inference: any OpenAI-compatible chat endpoint. The default is the keyless
+free tier of Pollinations (no credentials in this environment, by design).
+GitHub Models, the original default, was retired on 2026-07-30, so the
+endpoint is configurable: LLM_BASE_URL, LLM_MODEL and (only if the provider
+needs one) LLM_API_KEY as a repo secret.
 
 Security model: issue text is parsed for an app name only (allowlisted
 characters, length-capped) and fetched web pages are treated as untrusted
@@ -22,15 +25,16 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "oauth-ready-agent/1.0 (+https://github.com/arorarushil/oauth-ready)",
       "Accept-Encoding": "identity"}
-MODELS_URL = "https://models.github.ai/inference/chat/completions"
-MODEL = os.environ.get("OR_MODEL", "openai/gpt-4o")
-TOKEN = os.environ.get("GITHUB_TOKEN", "")
+MODELS_URL = os.environ.get("LLM_BASE_URL", "https://text.pollinations.ai/openai")
+MODEL = os.environ.get("LLM_MODEL", "openai")
+TOKEN = os.environ.get("LLM_API_KEY", "")
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
 PAGES_BASE = ""
 if REPO:
@@ -219,6 +223,9 @@ def pick_pages(pages):
 
 
 def llm_json(messages, max_tokens=4000, model=None):
+    """Call an OpenAI-compatible chat endpoint. Retries through the keyless
+    free tier's rate limit (HTTP 402/429 or a FREE_LIMIT error body) with a
+    55s backoff, at most 3 attempts."""
     payload = {
         "model": model or MODEL,
         "messages": messages,
@@ -226,28 +233,44 @@ def llm_json(messages, max_tokens=4000, model=None):
         "max_tokens": max_tokens,
         "response_format": {"type": "json_object"},
     }
-    req = urllib.request.Request(
-        MODELS_URL,
-        data=json.dumps(payload).encode(),
-        headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            status = getattr(r, "status", 200)
-            raw = r.read().decode(errors="replace")
-        if not raw.strip():
-            return None, "models API returned an empty body (HTTP %s, model %s)" % (status, model or MODEL)
+    headers = {"Content-Type": "application/json"}
+    if TOKEN:
+        headers["Authorization"] = "Bearer " + TOKEN
+    last_err = "LLM API failed"
+    for attempt in range(3):
+        req = urllib.request.Request(
+            MODELS_URL, data=json.dumps(payload).encode(), headers=headers, method="POST")
         try:
-            data = json.loads(raw)
-        except Exception:
-            return None, "models API non-JSON body (HTTP %s, model %s, ct=%s): %r" % (
-                status, model or MODEL, r.headers.get("Content-Type"), raw[:200])
-        return data["choices"][0]["message"]["content"], None
-    except urllib.error.HTTPError as e:
-        return None, "models API HTTP %s (model %s): %s" % (e.code, model or MODEL, e.read()[:300])
-    except Exception as e:
-        return None, "models API error (model %s): %s" % (model or MODEL, e)
+            with urllib.request.urlopen(req, timeout=180) as r:
+                status = getattr(r, "status", 200)
+                raw = r.read().decode(errors="replace")
+            if not raw.strip():
+                return None, "LLM API returned an empty body (HTTP %s)" % status
+            try:
+                data = json.loads(raw)
+            except Exception:
+                return None, "LLM API non-JSON body (HTTP %s, ct=%s): %r" % (
+                    status, r.headers.get("Content-Type"), raw[:200])
+            if isinstance(data, dict) and data.get("error"):
+                msg = str(data["error"])[:200]
+                if "FREE_LIMIT" in msg or data.get("status") == 402:
+                    last_err = "LLM rate limited: %s" % msg
+                    log("LLM rate limited (attempt %d of 3); waiting 55s" % (attempt + 1))
+                    time.sleep(55)
+                    continue
+                return None, "LLM API error: %s" % msg
+            return data["choices"][0]["message"]["content"], None
+        except urllib.error.HTTPError as e:
+            body = e.read()[:300]
+            if e.code in (402, 429):
+                last_err = "LLM rate limited (HTTP %s)" % e.code
+                log("LLM rate limited HTTP %s (attempt %d of 3); waiting 55s" % (e.code, attempt + 1))
+                time.sleep(55)
+                continue
+            return None, "LLM API HTTP %s: %s" % (e.code, body)
+        except Exception as e:
+            return None, "LLM API error: %s" % e
+    return None, last_err
 
 
 SCHEMA_HINT = """
@@ -450,14 +473,6 @@ def main():
             p["text"] = p["text"][:2500]
         messages = build_prompt(norm["name"], norm["domain"], picked[:3], composio_hit, composio_slug)
         content, err = llm_json(messages)
-    if err:
-        for fb in ("openai/gpt-4o-mini", "openai/gpt-4.1-mini", "openai/gpt-4.1"):
-            if fb == MODEL:
-                continue
-            log("trying fallback model %s" % fb)
-            content, err = llm_json(messages, model=fb)
-            if not err:
-                break
     if err:
         links = "\n".join("- " + p["url"] for p in picked)
         comment_on_issue("Generation failed at the inference step (`%s`). Raw research links:\n%s" % (err, links))
