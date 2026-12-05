@@ -222,7 +222,7 @@ def pick_pages(pages):
     return picked or [p for _, p in scored[:2]]
 
 
-def llm_json(messages, max_tokens=4000, model=None):
+def llm_json(messages, max_tokens=8000, model=None):
     """Call an OpenAI-compatible chat endpoint. Retries through the keyless
     free tier's rate limit (HTTP 402/429 or a FREE_LIMIT error body) with a
     55s backoff, at most 3 attempts."""
@@ -342,7 +342,10 @@ def build_prompt(name, domain, pages, composio_hit, composio_slug):
         "(5) Write for a senior developer: concrete, short sentences, no filler. "
         "(6) steps.owner: 'agent' for work software can do unauthenticated (drafting manifests, implementing the "
         "OAuth exchange, link-checking), 'human' for anything behind the provider's login or legal identity, "
-        "'either' where both work." + SCHEMA_HINT
+        "'either' where both work. " +
+        "Output rules: reply with ONE minified JSON object on a single line, no markdown fences, no commentary. "
+        "Keep every string under 200 characters; at most 6 steps, 5 gotchas, 4 prerequisites, 8 evidence entries. "
+        "Long pretty-printed output gets truncated by the endpoint, so compactness matters." + SCHEMA_HINT
     )
     user = (
         "App: %s\nWebsite/domain: %s\n"
