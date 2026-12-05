@@ -1,0 +1,28 @@
+{
+  "tiers": [
+    {
+      "tier": 1,
+      "label": "Self-serve",
+      "short": "No approval. Minutes to first token.",
+      "color": "#15803d"
+    },
+    {
+      "tier": 2,
+      "label": "Review only if you list",
+      "short": "OAuth itself is ungated; a marketplace listing is reviewed.",
+      "color": "#0e7490"
+    },
+    {
+      "tier": 3,
+      "label": "Verification for production scopes",
+      "short": "Provider reviews your app before strangers can connect. Days to weeks.",
+      "color": "#b45309"
+    },
+    {
+      "tier": 4,
+      "label": "Extended review",
+      "short": "Business verification or formal app review. Weeks, and legal documents.",
+      "color": "#b91c1c"
+    }
+  ]
+}

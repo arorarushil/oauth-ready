@@ -1,0 +1,451 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-05",
+  "guides": [
+    {
+      "slug": "slack",
+      "app_name": "Slack",
+      "website": "https://slack.com",
+      "category": "Team collaboration",
+      "composio_managed": true,
+      "composio_slug": "SLACK",
+      "summary": "Create and distribute a Slack OAuth app in minutes with no approval. Only a Slack Marketplace listing is reviewed, and listing is optional.",
+      "difficulty": {
+        "tier": 1,
+        "why": "Slack places no review gate between you and a working OAuth app. You register it, set scopes and redirect URLs, and enable public distribution yourself. Difficulty only appears if you want a Marketplace listing or must satisfy workspace admins who restrict installs.",
+        "by_scenario": [
+          {"scenario": "Install in your own workspace", "tier": 1, "note": "One click from the app dashboard; no OAuth code needed for a single workspace."},
+          {"scenario": "Unlisted distribution to any workspace", "tier": 1, "note": "Activate Public Distribution yourself; no Slack review."},
+          {"scenario": "Slack Marketplace listing", "tier": 3, "note": "Preliminary review up to 10 business days, then functional review up to 10 weeks for new submissions."},
+          {"scenario": "Customers on restricted workspaces", "tier": 2, "note": "Workspace admins can require approval per install; outside your control, not a Slack review."}
+        ]
+      },
+      "time": {
+        "hands_on": "15-30 min",
+        "wait": "None for normal use",
+        "total": "Same day (Marketplace listing adds roughly 2-12 weeks)"
+      },
+      "approval": {
+        "required_for_use": false,
+        "review": "No review to create, distribute, or install an app. Marketplace listing (optional) is reviewed: up to 10 business days preliminary plus up to 10 weeks functional review for new submissions (6 weeks for updates).",
+        "summary": "No approval needed unless you want a Marketplace listing."
+      },
+      "console": "https://api.slack.com/apps",
+      "docs": [
+        "https://docs.slack.dev/authentication/installing-with-oauth/",
+        "https://docs.slack.dev/app-management/distribution",
+        "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/"
+      ],
+      "prerequisites": [
+        {"text": "A Slack account in a workspace where you may install apps (a free workspace you create is fine). The app is bound to this development workspace at creation.", "blocking": true},
+        {"text": "An HTTPS URL for OAuth redirects. Distributed apps must support SSL for OAuth redirect URLs and all event/interaction endpoints.", "blocking": true},
+        {"text": "Marketplace listing only: a public privacy policy, support contact, test credentials, a demo video, and 10+ active workspaces (active in the last 28 days) already using the app.", "blocking": false}
+      ],
+      "steps": [
+        {"title": "Create the app", "detail": "At api.slack.com/apps, create from scratch or from a YAML/JSON manifest. The manifest path is the reproducible one: scopes, bot user and redirect URLs declared in one file.", "owner": "agent", "link": "https://api.slack.com/apps"},
+        {"title": "Choose bot vs user scopes", "detail": "Bot scopes (xoxb- tokens) let the app act as itself and survive the installer leaving. User scopes (xoxp-) act as the installing human. Most agents want bot scopes only.", "owner": "either", "link": "https://docs.slack.dev/authentication/installing-with-oauth/"},
+        {"title": "Add redirect URLs", "detail": "Register the HTTPS callback(s) your server will receive the authorization code on.", "owner": "either", "link": null},
+        {"title": "Install to your workspace and get a token", "detail": "One-click install from the dashboard yields the first xoxb token for your development workspace.", "owner": "either", "link": null},
+        {"title": "Activate public distribution", "detail": "In Manage Distribution, complete the checklist and click Activate Public Distribution. You get an Add to Slack button and a shareable install URL. No review.", "owner": "either", "link": "https://docs.slack.dev/app-management/distribution"},
+        {"title": "(Optional) Submit to the Slack Marketplace", "detail": "Submit from the app settings with listing info, test credentials and a demo video showing install, OAuth, core features and uninstall.", "owner": "human", "link": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/"}
+      ],
+      "gotchas": [
+        "Changing scopes after workspaces have installed requires those workspaces to reinstall; scopes are additive across installs.",
+        "The most common real-world blocker is not Slack: workspace admins can restrict installs so members must request approval. Plan onboarding copy for that case.",
+        "GovSlack (public sector) uses a different authorize URL: slack-gov.com/oauth/v2/authorize.",
+        "Marketplace resubmissions during the preliminary phase reset your place in the queue; submit only when the app is genuinely ready."
+      ],
+      "agent_split": {
+        "agent_can": [
+          "Draft the complete app manifest (display info, bot user, scopes, redirect URLs) from a description of what you are building",
+          "Implement the OAuth v2 exchange (oauth.v2.access) and token storage",
+          "Re-check Slack's docs and Marketplace requirements whenever you pick the app back up"
+        ],
+        "human_must": [
+          "Create the app in the console, which needs your Slack login",
+          "Generate an App Configuration Token if you want the apps.manifest API path (12-hour lifetime, created manually in the console)",
+          "Record the demo video and provide test accounts for a Marketplace submission"
+        ]
+      },
+      "evidence": [
+        {"claim": "OAuth v2 authorization-code flow, scope request and token exchange endpoints", "source_url": "https://docs.slack.dev/authentication/installing-with-oauth/", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Unlisted public distribution is self-serve (Activate Public Distribution); SSL required for OAuth redirect URLs; workspace admin approval can gate installs", "source_url": "https://docs.slack.dev/app-management/distribution", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Marketplace prerequisites (10+ active workspaces, demo video, test accounts) and review timeline (up to 10 business days preliminary, up to 10 weeks functional for new submissions, 6 weeks for updates)", "source_url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"}
+      ],
+      "origin": {"type": "researched", "note": "Researched by an AI agent from official Slack documentation; reviewed by the author before publishing."},
+      "last_checked": "2026-12-05",
+      "reviewed_by": "author"
+    },
+    {
+      "slug": "github",
+      "app_name": "GitHub",
+      "website": "https://github.com",
+      "category": "Developer tools",
+      "composio_managed": true,
+      "composio_slug": "GITHUB",
+      "summary": "Registering a GitHub OAuth app is a one-minute form with no review. The gate is not GitHub; it is each organization whose data your users connect.",
+      "difficulty": {
+        "tier": 1,
+        "why": "GitHub reviews nothing at registration. You get a client ID and secret immediately. Friction comes later: organizations can (and by default do) restrict which OAuth apps may access their resources, so org owners must approve your app per organization.",
+        "by_scenario": [
+          {"scenario": "Users authorizing their personal accounts", "tier": 1, "note": "No review, works immediately."},
+          {"scenario": "Access to organization data", "tier": 2, "note": "New organizations have OAuth app access restrictions on by default; each org owner must approve your app."},
+          {"scenario": "GitHub Marketplace listing", "tier": 2, "note": "Separate listing review; optional."}
+        ]
+      },
+      "time": {
+        "hands_on": "~5 min",
+        "wait": "None from GitHub",
+        "total": "Same day (org approvals add days when required)"
+      },
+      "approval": {
+        "required_for_use": false,
+        "review": "No review to register or use an OAuth app. Organization owners must approve your app before members can authorize it against that org's resources when OAuth app access restrictions are enabled (default for new organizations).",
+        "summary": "No GitHub approval; per-organization approval is the real gate."
+      },
+      "console": "https://github.com/settings/developers",
+      "docs": [
+        "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+        "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"
+      ],
+      "prerequisites": [
+        {"text": "A GitHub account.", "blocking": true},
+        {"text": "A callback URL for the OAuth authorization-code flow (up to 10 can be registered).", "blocking": true},
+        {"text": "Nothing else: no privacy policy, domain proof, or business entity is required to register.", "blocking": false}
+      ],
+      "steps": [
+        {"title": "Register the OAuth app", "detail": "Settings, Developer settings, OAuth apps, New OAuth App. Provide name, homepage URL and authorization callback URL, then Register application.", "owner": "human", "link": "https://github.com/settings/developers"},
+        {"title": "Copy the client ID and generate a client secret", "detail": "The client ID is shown immediately; generate the secret once and store it in your secret manager.", "owner": "human", "link": null},
+        {"title": "Implement the web application flow", "detail": "Redirect to /login/oauth/authorize with scope, exchange the code at /login/oauth/access_token. Plan for expiring user tokens: they are enabled by default and mandatory for apps registered from January 5, 2027.", "owner": "agent", "link": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps"},
+        {"title": "Handle organization approvals", "detail": "If users need org data, their org owners must approve your app under the org's third-party application access policy. Users can request approval during authorization; owners get a notification.", "owner": "human", "link": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"}
+      ],
+      "gotchas": [
+        "A user or organization can own at most 100 OAuth apps.",
+        "GitHub itself recommends building a GitHub App instead: fine-grained permissions, per-repository access, short-lived installation tokens, and the ability to act independently of any user.",
+        "OAuth apps act only on behalf of a user with coarse scopes; you cannot limit them to specific repositories.",
+        "Expiring user access tokens are now the default, and for apps registered from January 5, 2027 they cannot be disabled; implement the refresh-token flow from day one."
+      ],
+      "agent_split": {
+        "agent_can": [
+          "Decide OAuth app vs GitHub App from your permission needs and draft the registration values",
+          "Implement authorization, token exchange and refresh-token rotation",
+          "Enumerate which of your target organizations will require owner approval"
+        ],
+        "human_must": [
+          "Register the app: GitHub offers no API to create OAuth apps, so the form is manual",
+          "Request or chase organization-owner approvals where org data is needed"
+        ]
+      },
+      "evidence": [
+        {"claim": "Registration steps, 100-app limit per owner, up to 10 callback URLs, expiring tokens default and mandatory for apps registered from January 5, 2027, GitHub Apps recommended over OAuth apps", "source_url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Organization OAuth app access restrictions: default-enabled for new organizations, owner approval required per app", "source_url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"}
+      ],
+      "origin": {"type": "researched", "note": "Researched by an AI agent from official GitHub documentation; reviewed by the author before publishing."},
+      "last_checked": "2026-12-05",
+      "reviewed_by": "author"
+    },
+    {
+      "slug": "notion",
+      "app_name": "Notion",
+      "website": "https://www.notion.so",
+      "category": "Productivity",
+      "composio_managed": true,
+      "composio_slug": "NOTION",
+      "summary": "A public Notion integration works over OAuth immediately with no review; only a Marketplace listing goes through Notion's security review.",
+      "difficulty": {
+        "tier": 2,
+        "why": "Creating an OAuth integration and having users in any workspace authorize it is self-serve. The reviewed path is the Marketplace listing, which is optional and goes through a Notion security review.",
+        "by_scenario": [
+          {"scenario": "Internal token for one workspace", "tier": 1, "note": "Static token, created in seconds; no OAuth flow at all."},
+          {"scenario": "Public OAuth integration, unlisted", "tier": 1, "note": "Works in any workspace immediately; users find it through your own link."},
+          {"scenario": "Notion Marketplace listing", "tier": 2, "note": "Requires Notion's security review; Notion does not publish a review timeline."}
+        ]
+      },
+      "time": {
+        "hands_on": "15-30 min",
+        "wait": "None for unlisted use",
+        "total": "Same day (Marketplace review time is not published)"
+      },
+      "approval": {
+        "required_for_use": false,
+        "review": "No review to create or use a public integration. Listing on the Notion Marketplace requires a Notion security review; the timeline is not published.",
+        "summary": "Ungated until you want the Marketplace."
+      },
+      "console": "https://www.notion.so/profile/integrations",
+      "docs": [
+        "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+        "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+        "https://developers.notion.com/docs/authorization"
+      ],
+      "prerequisites": [
+        {"text": "A Notion account and a workspace you can develop in; that workspace becomes the connection's permanent development workspace.", "blocking": true},
+        {"text": "Redirect URIs for the OAuth flow.", "blocking": true},
+        {"text": "Decide the installation scope at creation time: Any workspace cannot be enabled later on an existing connection.", "blocking": true}
+      ],
+      "steps": [
+        {"title": "Create the connection", "detail": "Developer portal, New connection, authentication method OAuth, add redirect URIs, set Installable in to Any workspace.", "owner": "human", "link": "https://www.notion.so/profile/integrations"},
+        {"title": "Set capabilities and copy credentials", "detail": "Choose content/comment/user capabilities on the Configuration tab, then copy the OAuth client ID and client secret.", "owner": "human", "link": null},
+        {"title": "Implement the OAuth flow", "detail": "Send users to the authorization URL; Notion shows a capability prompt and a page picker where the user chooses exactly which pages your integration can see. Exchange the returned code for a per-user access token.", "owner": "agent", "link": "https://developers.notion.com/docs/authorization"},
+        {"title": "Optionally offer a template", "detail": "You can configure a template users duplicate during authorization instead of picking existing pages; useful for onboarding.", "owner": "either", "link": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview"},
+        {"title": "(Optional) List on the Marketplace", "detail": "Listing details are managed in the Listings section; the connection undergoes Notion's security review before listing.", "owner": "human", "link": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing"}
+      ],
+      "gotchas": [
+        "Installation scope is set once at creation and cannot be changed; pick Any workspace the first time or you will recreate the connection (and rotate credentials) later.",
+        "The development workspace is also fixed at creation; the connection appears in the Developer portal only while you are in that workspace.",
+        "Users grant page access through the OAuth page picker; your app cannot enumerate a user's workspace, so design onboarding around the picker or a template.",
+        "Each user authorizes individually; an OAuth integration token is tied to the authorizing user, not to the workspace.",
+        "Notion does not publish a Marketplace review timeline; treat any number you hear as anecdotal."
+      ],
+      "agent_split": {
+        "agent_can": [
+          "Map your feature list to the minimal capability set before you create the connection",
+          "Implement the authorization-code exchange, page-picker handling and per-user token storage",
+          "Re-check developers.notion.com/llms.txt for API changes (Notion renames objects; connections were formerly integrations)"
+        ],
+        "human_must": [
+          "Create the connection in the portal (login required) and copy the client secret",
+          "Choose the installation scope and development workspace correctly the first time",
+          "Submit and respond to the Marketplace security review if you list"
+        ]
+      },
+      "evidence": [
+        {"claim": "Public integrations are OAuth connections installable in any workspace; usable without listing; Marketplace listing requires a Notion security review", "source_url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Installation scope and development workspace are fixed at creation; OAuth page picker controls page access; per-user authorization", "source_url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Authorization flows for internal tokens, OAuth integrations and public integrations", "source_url": "https://developers.notion.com/docs/authorization", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Marketplace review timeline", "source_url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing", "source_type": "official-docs", "status": "unverified", "checked_at": "2026-12-05", "method": "Reviewed the listing guide; no timeline published"}
+      ],
+      "origin": {"type": "researched", "note": "Researched by an AI agent from official Notion documentation; reviewed by the author before publishing."},
+      "last_checked": "2026-12-05",
+      "reviewed_by": "author"
+    },
+    {
+      "slug": "shopify",
+      "app_name": "Shopify",
+      "website": "https://www.shopify.com",
+      "category": "Commerce",
+      "composio_managed": true,
+      "composio_slug": "SHOPIFY",
+      "summary": "Build and install a Shopify app on development stores with no review. App Store listing, certain scopes, and protected customer data each need Shopify approval.",
+      "difficulty": {
+        "tier": 2,
+        "why": "Creating the app and installing it on your own development stores is self-serve, and Shopify's CLI handles the OAuth mechanics. Approvals appear at the edges: App Store listing is reviewed, and customer PII fields require a separate protected-data approval.",
+        "by_scenario": [
+          {"scenario": "Install on development stores", "tier": 1, "note": "No review; free partner account and unlimited dev stores."},
+          {"scenario": "Public distribution without an App Store listing", "tier": 2, "note": "Allowed; merchants install via your link."},
+          {"scenario": "Shopify App Store listing", "tier": 3, "note": "Full app review: Draft, Submitted, Reviewed, Published. Shopify does not publish a timeline on the review page."},
+          {"scenario": "Accessing customer PII (name, address, phone, email)", "tier": 2, "note": "Separate protected customer data approval in the Dev Dashboard."}
+        ]
+      },
+      "time": {
+        "hands_on": "1-3 hours with the CLI and an app template",
+        "wait": "None until you submit for review",
+        "total": "Same day for a working install on a dev store"
+      },
+      "approval": {
+        "required_for_use": false,
+        "review": "No review to build and install. App Store listing goes through app review. Protected customer data (PII fields) requires its own approval: level 1 for non-PII customer data, levels 1+2 for name/address/phone/email. Some API scopes are granted by Shopify per app.",
+        "summary": "Three separate approvals to know about: listing, protected data, and gated scopes."
+      },
+      "console": "https://partners.shopify.com",
+      "docs": [
+        "https://shopify.dev/docs/apps/build/authentication-authorization",
+        "https://shopify.dev/docs/apps/launch/app-store-review/review-process",
+        "https://shopify.dev/docs/apps/launch/protected-customer-data"
+      ],
+      "prerequisites": [
+        {"text": "A free Shopify Partner account.", "blocking": true},
+        {"text": "A development store to install and test on (created from the Partner Dashboard, free).", "blocking": true},
+        {"text": "HTTPS app URL and redirect for the authorization-code grant (non-embedded apps).", "blocking": true}
+      ],
+      "steps": [
+        {"title": "Create the app", "detail": "In the Dev Dashboard or with Shopify CLI. Pick distribution later if unsure; you can test on dev stores either way.", "owner": "either", "link": "https://partners.shopify.com"},
+        {"title": "Scaffold with the CLI", "detail": "Shopify's app templates implement the token flow for you. Embedded apps use token exchange (ID token to access token, no redirect); apps outside the admin use the authorization-code grant.", "owner": "agent", "link": "https://shopify.dev/docs/apps/build/authentication-authorization"},
+        {"title": "Request the scopes you need", "detail": "Access scopes are declared and approved by the merchant at install. A small number of scopes are granted by Shopify to individual apps instead; the access-scopes reference lists which.", "owner": "either", "link": null},
+        {"title": "Install on a development store and test end to end", "detail": "Shopify expects a tested, production-ready app at review time; test installation, onboarding and uninstall as a brand-new merchant.", "owner": "either", "link": null},
+        {"title": "Request protected customer data access, if needed", "detail": "Until approved, queries for protected fields return null or ACCESS_DENIED even when your app holds the scope.", "owner": "human", "link": "https://shopify.dev/docs/apps/launch/protected-customer-data"},
+        {"title": "(Optional) Submit for App Store review", "detail": "Statuses: Draft, Submitted, Reviewed, Published. Incomplete submissions are Paused with an email describing required changes; you can withdraw at any time.", "owner": "human", "link": "https://shopify.dev/docs/apps/launch/app-store-review/review-process"}
+      ],
+      "gotchas": [
+        "You usually do not implement OAuth by hand; the CLI and templates own the token flow. Understand token exchange vs authorization-code grant before customizing.",
+        "Offline tokens persist for background jobs; online tokens are narrowed by the staff member's own permissions, so a request can fail even with a valid token.",
+        "Protected customer data approval is independent of scopes: holding the scope without the approval returns null fields, a common source of 'the API is broken' reports.",
+        "Custom apps (single store) skip most of this; distribution method changes which requirements apply."
+      ],
+      "agent_split": {
+        "agent_can": [
+          "Scaffold the app with Shopify CLI and wire the token flow",
+          "Map your features to the minimal access-scope set and flag scopes that need Shopify's per-app grant",
+          "Prepare the review submission: listing content, test instructions, screencast outline"
+        ],
+        "human_must": [
+          "Create the Partner account and the app record",
+          "Complete protected customer data requests (they ask about your data handling in your own words)",
+          "Reply to the reviewer during app review; paused submissions wait on you"
+        ]
+      },
+      "evidence": [
+        {"claim": "Authentication model: token exchange for embedded apps, authorization-code grant otherwise; online vs offline tokens; Shopify approval needed for some scopes", "source_url": "https://shopify.dev/docs/apps/build/authentication-authorization", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "App review statuses (Draft, Submitted, Reviewed, Published), paused submissions, withdraw option", "source_url": "https://shopify.dev/docs/apps/launch/app-store-review/review-process", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Protected customer data levels 1 and 2, approval requirement, null/ACCESS_DENIED behavior before approval", "source_url": "https://shopify.dev/docs/apps/launch/protected-customer-data", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "App review duration", "source_url": "https://shopify.dev/docs/apps/launch/app-store-review/review-process", "source_type": "official-docs", "status": "unverified", "checked_at": "2026-12-05", "method": "Review page publishes no timeline; treat community estimates (days to weeks) as unverified"}
+      ],
+      "origin": {"type": "researched", "note": "Researched by an AI agent from official Shopify documentation; reviewed by the author before publishing."},
+      "last_checked": "2026-12-05",
+      "reviewed_by": "author"
+    },
+    {
+      "slug": "google",
+      "app_name": "Google",
+      "website": "https://www.google.com",
+      "category": "Identity and data",
+      "composio_managed": true,
+      "composio_slug": "GMAIL",
+      "summary": "Google's difficulty is set by your scope list, not by Google itself: sign-in only needs no verification, sensitive scopes take about 10 business days, and restricted scopes take about 6 weeks plus a paid annual security assessment.",
+      "difficulty": {
+        "tier": 3,
+        "why": "Google is the clearest example of scope-driven difficulty. An app that only signs users in (openid, email, profile) ships with no verification and no user cap. The moment you add sensitive scopes, an external production app needs verification; restricted scopes (much of Gmail and Drive) add a formal security assessment with a fee and annual renewal.",
+        "by_scenario": [
+          {"scenario": "Sign in with Google only (openid, email, profile)", "tier": 1, "note": "No verification, no user cap, no 7-day token expiry."},
+          {"scenario": "Personal mode (only your own account)", "tier": 1, "note": "No verification at all; one-time, single-account choice."},
+          {"scenario": "External app, non-sensitive scopes", "tier": 2, "note": "Brand verification for your name and logo: typically 2-3 business days."},
+          {"scenario": "Sensitive scopes (most APIs)", "tier": 3, "note": "Sensitive scope verification: typically 10 business days."},
+          {"scenario": "Restricted scopes (e.g. Gmail read, Drive)", "tier": 4, "note": "About 6 weeks plus a security assessment by a Google-approved assessor, renewed annually."}
+        ]
+      },
+      "time": {
+        "hands_on": "1-2 hours of console configuration",
+        "wait": "2-3 business days (brand), 10 business days (sensitive), about 6 weeks (restricted)",
+        "total": "Same day for sign-in; plan weeks for data scopes"
+      },
+      "approval": {
+        "required_for_use": true,
+        "review": "Three distinct verifications with official timelines: brand verification 2-3 business days; sensitive scope verification 10 business days; restricted scope verification about 6 weeks plus a security assessment (CASA framework, App Defense Alliance) with a fee, reverified at least every 12 months.",
+        "summary": "No approval for sign-in; formal verification for data scopes."
+      },
+      "console": "https://console.cloud.google.com/apis/credentials/consent",
+      "docs": [
+        "https://support.google.com/cloud/answer/13463817",
+        "https://support.google.com/cloud/answer/15549945",
+        "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+        "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"
+      ],
+      "prerequisites": [
+        {"text": "A Google account and a Google Cloud project.", "blocking": true},
+        {"text": "For external production apps: a homepage, a privacy policy and authorized domains (verified in Search Console). You cannot submit for verification without them.", "blocking": true},
+        {"text": "For restricted scopes: infrastructure that can pass a third-party security assessment, and budget for the assessor's fee.", "blocking": true}
+      ],
+      "steps": [
+        {"title": "Decide user type before anything else", "detail": "Personal (only your account, no verification, irreversible), Internal (Workspace organization members only), or External (anyone). Most agent builders need External.", "owner": "human", "link": "https://support.google.com/cloud/answer/15549945"},
+        {"title": "Configure the consent screen and create the OAuth client", "detail": "Set name, logo, homepage, privacy policy and authorized domains; create an OAuth 2.0 client ID for your application type.", "owner": "either", "link": "https://console.cloud.google.com/apis/credentials/consent"},
+        {"title": "Develop in Testing status", "detail": "Up to 100 listed test users; users see an unverified-app warning; authorizations (including refresh tokens) expire after 7 days. openid/email/profile scopes are exempt from all three limits.", "owner": "either", "link": "https://support.google.com/cloud/answer/15549945"},
+        {"title": "Publish and complete brand verification", "detail": "Publishing makes the app available to any Google account; showing your name and logo on the consent screen requires brand verification, typically 2-3 business days.", "owner": "human", "link": "https://support.google.com/cloud/answer/15549945"},
+        {"title": "Submit for sensitive scope verification, if needed", "detail": "Typically 10 business days. Until approval, users hit the unverified app screen and your project has a 100 new-user cap for those scopes.", "owner": "human", "link": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification"},
+        {"title": "For restricted scopes, plan the security assessment", "detail": "About 6 weeks plus an assessment by a Google-empanelled assessor under the CASA framework. It carries a fee and must be renewed at least every 12 months; a new restricted scope can force reassessment.", "owner": "human", "link": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"}
+      ],
+      "gotchas": [
+        "The 100 new-user cap for unverified sensitive/restricted scopes is per project and exhausts silently; when it runs out, Google sign-in is disabled for new users.",
+        "Testing-status refresh tokens die after 7 days, which looks exactly like a bug in your token handling. It is not.",
+        "Adding a scope mid-verification means resubmitting; freeze the scope list before you submit.",
+        "Changing your app name, logo or URLs creates a new brand version that may need re-verification, and compliant results must be published within 7 days.",
+        "Sign-in-only apps are exempt from the cap, the warning and the 7-day expiry; if you only need identity, do not request data scopes 'just in case'."
+      ],
+      "agent_split": {
+        "agent_can": [
+          "Classify your scope list (non-sensitive / sensitive / restricted) and predict the timeline before you write code",
+          "Prepare the verification questionnaire answers and the privacy-policy checklist",
+          "Track verification status and flag when the 7-day token expiry is distorting your test results"
+        ],
+        "human_must": [
+          "Own the Cloud project and verify domains in Search Console",
+          "Submit verification requests from the console (they are tied to your identity)",
+          "Engage and pay the third-party assessor for restricted scopes"
+        ]
+      },
+      "evidence": [
+        {"claim": "Official timelines: brand verification 2-3 business days, sensitive scope verification 10 business days, restricted scope verification 6 weeks; 100 new-user cap for unverified sensitive/restricted scopes; sign-in disablement on cap exhaustion", "source_url": "https://support.google.com/cloud/answer/13463817", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "User types (External/Internal/Personal), Personal mode exemptions, Testing status limits (100 test users, warning screen, 7-day authorization expiry), openid/email/profile exception", "source_url": "https://support.google.com/cloud/answer/15549945", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Restricted scopes: annual security assessment by Google-empanelled assessors, CASA framework, reassessment at least every 12 months and when adding restricted scopes; brand verification (2-3 business days) must complete first", "source_url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Security assessment fee", "source_url": "https://support.google.com/cloud/answer/13463817", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "FAQ confirms Google charges a fee for the assessment; amount not published"}
+      ],
+      "origin": {"type": "researched", "note": "Researched by an AI agent from official Google documentation; reviewed by the author before publishing."},
+      "last_checked": "2026-12-05",
+      "reviewed_by": "author"
+    },
+    {
+      "slug": "meta",
+      "app_name": "Meta (Facebook, Instagram)",
+      "website": "https://www.facebook.com",
+      "category": "Social and ads",
+      "composio_managed": true,
+      "composio_slug": "FACEBOOK",
+      "summary": "Anything beyond your own team's accounts needs Advanced Access: Business Verification first, then per-permission App Review where Meta tests your live app. Budget weeks and legal documents.",
+      "difficulty": {
+        "tier": 4,
+        "why": "Meta gates real-user access behind two human-reviewed processes: Business Verification (proving your legal entity) and App Review (proving your app actually uses each permission as declared, tested live by a reviewer).",
+        "by_scenario": [
+          {"scenario": "Development and testing with app roles only", "tier": 1, "note": "Standard Access covers anyone with a role on the app; no review."},
+          {"scenario": "Consumer app needing only email and public_profile", "tier": 2, "note": "Advanced Access auto-approved for these two, but you must flip them on and switch the app to Live mode."},
+          {"scenario": "Advanced Access for any other permission", "tier": 4, "note": "Business Verification plus per-permission App Review with screencasts and a testable app."},
+          {"scenario": "Keeping access", "tier": 2, "note": "Annual Data Use Checkup certification is required to retain Advanced Access."}
+        ]
+      },
+      "time": {
+        "hands_on": "Days of preparation (business documents, screencasts, test accounts)",
+        "wait": "Meta does not publish a review timeline; treat community reports of days to weeks as unverified",
+        "total": "Plan for weeks, not days"
+      },
+      "approval": {
+        "required_for_use": true,
+        "review": "Standard Access (users with a role on the app) is automatic. Advanced Access for any permission requires Business Verification; many permissions additionally require App Review, where Meta's reviewers must be able to log in and test your app. Apps with Advanced Access must complete an annual Data Use Checkup.",
+        "summary": "Two gates: verify the business, then review the app."
+      },
+      "console": "https://developers.facebook.com/apps",
+      "docs": [
+        "https://developers.facebook.com/docs/app-review",
+        "https://developers.facebook.com/docs/development/release/business-verification",
+        "https://developers.facebook.com/docs/graph-api/overview/access-levels/"
+      ],
+      "prerequisites": [
+        {"text": "A Facebook developer account and an app of the right type (the app type limits which products and permissions you can request).", "blocking": true},
+        {"text": "For Advanced Access: a Business portfolio in Business Manager and legal documents for Business Verification.", "blocking": true},
+        {"text": "For App Review: a production-ready app Meta can access, including test credentials for anything behind a login, and per-permission screencasts.", "blocking": true}
+      ],
+      "steps": [
+        {"title": "Create the app and add products", "detail": "Choose the app type carefully; it constrains the permissions and features available to you.", "owner": "human", "link": "https://developers.facebook.com/apps"},
+        {"title": "Build and test in development mode", "detail": "Standard Access is automatic for all permissions, but only for people with a role on the app. Use this phase to prove the integration end to end.", "owner": "either", "link": "https://developers.facebook.com/docs/graph-api/overview/access-levels/"},
+        {"title": "Complete Business Verification", "detail": "Connect the app to a Business from Settings, Basic, then verify the business in Business Manager with legal entity documents.", "owner": "human", "link": "https://developers.facebook.com/docs/development/release/business-verification"},
+        {"title": "Request Advanced Access per permission", "detail": "For each permission, submit the App Review answers and a screencast showing real usage. If reviewers cannot access or test the functionality, the submission (or that permission) is rejected.", "owner": "human", "link": "https://developers.facebook.com/docs/app-review"},
+        {"title": "Switch to Live mode", "detail": "Advanced Access features only work for non-role users when the app is Live.", "owner": "human", "link": null},
+        {"title": "Complete the annual Data Use Checkup", "detail": "A yearly certification that your data use still complies with Platform Terms; required to keep Advanced Access.", "owner": "human", "link": "https://developers.facebook.com/docs/graph-api/overview/access-levels/"}
+      ],
+      "gotchas": [
+        "The most common rejection is boring: the reviewer could not log in or could not find the feature. Test credentials and an unambiguous screencast matter more than polished answers.",
+        "Consumer apps are auto-approved for Advanced Access on email and public_profile, but both ship as Standard; you must switch them to Advanced manually and be Live.",
+        "Removing a permission and restoring it later does not require re-review; changing from Advanced to Standard silently kills access for non-role users.",
+        "Meta does not publish an App Review timeline. Anyone quoting a fixed number of days is guessing; plan a buffer and keep the app testable while you wait.",
+        "Business Verification is done in Business Manager, not the developer console; the person verifying must be an admin of the Business."
+      ],
+      "agent_split": {
+        "agent_can": [
+          "Map your features to the minimum permission set and draft the per-permission review answers",
+          "Script the permission-request UX so the screencast shows exactly what reviewers need to see",
+          "Calendar the annual Data Use Checkup so access does not lapse"
+        ],
+        "human_must": [
+          "Complete Business Verification with legal entity documents",
+          "Record screencasts and maintain test credentials for reviewers",
+          "Own rejection appeals; reviewers communicate with a human"
+        ]
+      },
+      "evidence": [
+        {"claim": "App Review required for users without a role on the app; reviewers test the app and reject untestable submissions", "source_url": "https://developers.facebook.com/docs/app-review", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Advanced Access requires Business Verification since February 1, 2023; verification happens in Business Manager", "source_url": "https://developers.facebook.com/docs/development/release/business-verification", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "Standard vs Advanced Access semantics; consumer apps auto-approved Advanced for email and public_profile but default to Standard; annual Data Use Checkup for Advanced Access", "source_url": "https://developers.facebook.com/docs/graph-api/overview/access-levels/", "source_type": "official-docs", "status": "verified", "checked_at": "2026-12-05", "method": "Fetched and read the page"},
+        {"claim": "App Review duration", "source_url": "https://developers.facebook.com/docs/app-review", "source_type": "official-docs", "status": "unverified", "checked_at": "2026-12-05", "method": "No timeline published in App Review documentation; community reports vary from days to weeks"}
+      ],
+      "origin": {"type": "researched", "note": "Researched by an AI agent from official Meta documentation; reviewed by the author before publishing."},
+      "last_checked": "2026-12-05",
+      "reviewed_by": "author"
+    }
+  ]
+}
