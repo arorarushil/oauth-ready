@@ -238,7 +238,11 @@ def llm_json(messages, max_tokens=4000, model=None):
             raw = r.read().decode(errors="replace")
         if not raw.strip():
             return None, "models API returned an empty body (HTTP %s, model %s)" % (status, model or MODEL)
-        data = json.loads(raw)
+        try:
+            data = json.loads(raw)
+        except Exception:
+            return None, "models API non-JSON body (HTTP %s, model %s, ct=%s): %r" % (
+                status, model or MODEL, r.headers.get("Content-Type"), raw[:200])
         return data["choices"][0]["message"]["content"], None
     except urllib.error.HTTPError as e:
         return None, "models API HTTP %s (model %s): %s" % (e.code, model or MODEL, e.read()[:300])
