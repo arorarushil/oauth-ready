@@ -1091,6 +1091,144 @@
         ]
       },
       "reviewed_by": "none"
+    },
+    {
+      "slug": "figma",
+      "app_name": "Figma",
+      "website": null,
+      "category": "design",
+      "composio_managed": false,
+      "composio_slug": null,
+      "summary": "Figma OAuth 2 lets an app call the REST API on behalf of users. Scope access remains limited by the user’s Figma permissions.",
+      "difficulty": {
+        "tier": 1,
+        "why": "The fetched pages establish OAuth 2 access but do not establish app-review requirements or production approval gates.",
+        "by_scenario": [
+          {
+            "scenario": "REST API OAuth for user-accessible files",
+            "tier": 1,
+            "note": "OAuth app setup and user authorization; approval requirements are not established by these sources."
+          }
+        ]
+      },
+      "time": {
+        "hands_on": "not published",
+        "wait": "not published",
+        "total": "not published"
+      },
+      "approval": {
+        "required_for_use": false,
+        "review": "not established by fetched pages",
+        "summary": "The fetched pages do not establish whether OAuth apps require review or approval; confirm in Figma’s app setup console."
+      },
+      "console": null,
+      "docs": [
+        "https://developers.figma.com/docs/rest-api/authentication/",
+        "https://developers.figma.com/docs/rest-api/scopes/"
+      ],
+      "prerequisites": [
+        {
+          "text": "Create a Figma OAuth app; the fetched pages do not show the setup flow or required fields.",
+          "blocking": true
+        },
+        {
+          "text": "Select only needed OAuth scopes; access is still limited by Figma file, team, and folder permissions.",
+          "blocking": true
+        }
+      ],
+      "steps": [
+        {
+          "title": "Create OAuth app",
+          "detail": "Use Figma’s app console to create an OAuth app; the console URL and setup fields are not established by the fetched pages.",
+          "owner": "human",
+          "link": null
+        },
+        {
+          "title": "Choose scopes",
+          "detail": "Request only scopes needed for your endpoints. OAuth scopes do not override file or organization permissions.",
+          "owner": "either",
+          "link": "https://developers.figma.com/docs/rest-api/scopes/"
+        },
+        {
+          "title": "Implement OAuth 2",
+          "detail": "Implement authorization and token handling for the OAuth app; protocol endpoints and exchange details are not in the fetched pages.",
+          "owner": "agent",
+          "link": "https://developers.figma.com/docs/rest-api/authentication/"
+        },
+        {
+          "title": "Test authorized API access",
+          "detail": "Test with a user who can access the target files and endpoints; API calls require authentication.",
+          "owner": "either",
+          "link": "https://developers.figma.com/docs/rest-api/authentication/"
+        }
+      ],
+      "gotchas": [
+        "Scopes do not grant access beyond permissions the user already has.",
+        "Some endpoints, including Activity Logs and Discovery, require an OAuth app.",
+        "Embed API requires creating an OAuth app even when users are not authenticated.",
+        "file_duplicate:write is available only to private OAuth apps on an Enterprise plan.",
+        "file_variables read/write scopes are Enterprise-plan only."
+      ],
+      "agent_split": {
+        "agent_can": [
+          "Draft OAuth integration and scope manifest",
+          "Implement OAuth token handling",
+          "Test URL and API integration once credentials are supplied"
+        ],
+        "human_must": [
+          "Create the Figma OAuth app in the authenticated console",
+          "Supply app credentials and confirm organization or plan requirements"
+        ]
+      },
+      "evidence": [
+        {
+          "claim": "Figma recommends OAuth 2 for requests on behalf of users; Activity Logs and Discovery require an OAuth app, and Embed API requires one even without user authentication.",
+          "source_url": "https://developers.figma.com/docs/rest-api/authentication/",
+          "source_type": "official-docs",
+          "status": "verified",
+          "checked_at": "2026-12-05",
+          "method": "Fetched page text"
+        },
+        {
+          "claim": "Scopes do not supersede permissions granted by an organization or file, folder, or team owner.",
+          "source_url": "https://developers.figma.com/docs/rest-api/scopes/",
+          "source_type": "official-docs",
+          "status": "verified",
+          "checked_at": "2026-12-05",
+          "method": "Fetched page text"
+        },
+        {
+          "claim": "file_duplicate:write is limited to private OAuth apps in an Enterprise plan; file_variables scopes are Enterprise-only.",
+          "source_url": "https://developers.figma.com/docs/rest-api/scopes/",
+          "source_type": "official-docs",
+          "status": "verified",
+          "checked_at": "2026-12-05",
+          "method": "Fetched page text"
+        },
+        {
+          "claim": "OAuth app review requirements and review timelines are not established by the fetched pages.",
+          "source_url": null,
+          "source_type": "inference",
+          "status": "unverified",
+          "checked_at": "2026-12-05",
+          "method": "Inspected supplied page content"
+        }
+      ],
+      "last_checked": "2026-12-05",
+      "origin": {
+        "type": "ai-generated",
+        "agent_log": [
+          "query: Figma",
+          "normalized: name=Figma domain=None",
+          "composio managed lookup: not found",
+          "fetched https://developers.figma.com/ (2279 chars)",
+          "fetched https://www.figma.com/ (90701 chars)",
+          "fetched via llms.txt https://developers.figma.com/docs/rest-api/authentication/",
+          "fetched via llms.txt https://developers.figma.com/docs/rest-api/scopes/",
+          "using 2 pages for synthesis: https://developers.figma.com/docs/rest-api/authentication/, https://developers.figma.com/docs/rest-api/scopes/"
+        ]
+      },
+      "reviewed_by": "none"
     }
   ]
 }
