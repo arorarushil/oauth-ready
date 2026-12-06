@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05",
+  "generated_at": "2026-12-06",
   "guides": [
     {
       "slug": "slack",
@@ -924,175 +924,6 @@
       "reviewed_by": "author"
     },
     {
-      "slug": "linear",
-      "app_name": "Linear",
-      "website": "https://linear.app",
-      "category": "Project management",
-      "composio_managed": false,
-      "composio_slug": null,
-      "summary": "Create a Linear OAuth app, configure its callback URL and scopes, then implement the authorization-code flow. The fetched pages do not establish whether provider review or approval is required.",
-      "difficulty": {
-        "tier": 2,
-        "why": "OAuth setup is documented, but the fetched pages do not establish approval or review requirements.",
-        "by_scenario": [
-          {
-            "scenario": "Authorization-code OAuth app",
-            "tier": 2,
-            "note": "App creation and token exchange are documented; approval requirements are not established."
-          },
-          {
-            "scenario": "Client-credentials automation",
-            "tier": 2,
-            "note": "Documented grant option; approval requirements are not established."
-          }
-        ]
-      },
-      "time": {
-        "hands_on": "Not published",
-        "wait": "Not published",
-        "total": "Not published"
-      },
-      "approval": {
-        "required_for_use": false,
-        "review": "Not established by fetched pages",
-        "summary": "The fetched pages describe creating and authorizing OAuth apps but do not state whether review or approval is required."
-      },
-      "console": "https://linear.app/settings/api/applications/new",
-      "docs": [
-        "https://linear.app/developers/oauth-2-0-authentication.md",
-        "https://linear.app/developers/oauth-actor-authorization.md",
-        "https://linear.app/developers/oauth-app-manifests.md"
-      ],
-      "prerequisites": [
-        {
-          "text": "Register the app and configure its redirect callback URL.",
-          "blocking": true
-        },
-        {
-          "text": "Choose the required OAuth scopes for the integration.",
-          "blocking": true
-        }
-      ],
-      "steps": [
-        {
-          "title": "Register the app",
-          "detail": "Create a Linear OAuth application and configure its callback URL. A manifest can prepopulate app settings.",
-          "owner": "human",
-          "link": "https://linear.app/settings/api/applications/new"
-        },
-        {
-          "title": "Implement authorization",
-          "detail": "Redirect users to Linear's authorization endpoint with the client ID, redirect URI, and required scopes.",
-          "owner": "agent",
-          "link": "https://linear.app/developers/oauth-2-0-authentication.md"
-        },
-        {
-          "title": "Exchange and renew tokens",
-          "detail": "Implement the authorization-code token exchange and refresh-token renewal; handle revoked or replaced tokens.",
-          "owner": "agent",
-          "link": "https://linear.app/developers/oauth-2-0-authentication.md"
-        },
-        {
-          "title": "Select the actor mode",
-          "detail": "Use the default user actor, or add actor=app when workspace actions should appear as the app.",
-          "owner": "either",
-          "link": "https://linear.app/developers/oauth-actor-authorization.md"
-        },
-        {
-          "title": "Test and deploy",
-          "detail": "Test authorization, API access, token renewal, and callback handling with the intended scopes.",
-          "owner": "either",
-          "link": null
-        }
-      ],
-      "gotchas": [
-        "Authorization-code access tokens expire after 24 hours by default; use refresh tokens to renew.",
-        "actor=app changes the mutation identity, not the token-renewal requirements.",
-        "Tokens may be revoked or replaced before expected expiry; handle authentication failures.",
-        "The docs recommend a workspace created to manage the OAuth app; workspace admins have access."
-      ],
-      "agent_split": {
-        "agent_can": [
-          "Draft the manifest and OAuth implementation.",
-          "Implement token renewal and error handling.",
-          "Link-check the cited documentation."
-        ],
-        "human_must": [
-          "Create the OAuth app in Linear and configure its callback URL.",
-          "Decide the app's scopes and actor mode.",
-          "Confirm any provider review or approval requirements; fetched pages do not establish them."
-        ]
-      },
-      "evidence": [
-        {
-          "claim": "Linear supports OAuth 2.0 and documents creating an OAuth app with callback URLs.",
-          "source_url": "https://linear.app/developers/oauth-2-0-authentication.md",
-          "source_type": "official-docs",
-          "status": "verified",
-          "checked_at": "2026-12-05",
-          "method": "Fetched page"
-        },
-        {
-          "claim": "Authorization-code access tokens last 24 hours by default and renew using refresh tokens.",
-          "source_url": "https://linear.app/developers/oauth-2-0-authentication.md",
-          "source_type": "official-docs",
-          "status": "verified",
-          "checked_at": "2026-12-05",
-          "method": "Fetched page"
-        },
-        {
-          "claim": "Client-credentials access tokens last 30 days; no refresh token is issued.",
-          "source_url": "https://linear.app/developers/oauth-2-0-authentication.md",
-          "source_type": "official-docs",
-          "status": "verified",
-          "checked_at": "2026-12-05",
-          "method": "Fetched page"
-        },
-        {
-          "claim": "actor=app makes mutations appear from the app and does not change token renewal rules.",
-          "source_url": "https://linear.app/developers/oauth-actor-authorization.md",
-          "source_type": "official-docs",
-          "status": "verified",
-          "checked_at": "2026-12-05",
-          "method": "Fetched page"
-        },
-        {
-          "claim": "The fetched pages do not establish whether approval or review is required for use.",
-          "source_url": null,
-          "source_type": "inference",
-          "status": "unverified",
-          "checked_at": "2026-12-05",
-          "method": "Reviewed all fetched pages; none states an approval requirement."
-        },
-        {
-          "claim": "Setup and review time are not published in the fetched pages.",
-          "source_url": null,
-          "source_type": "inference",
-          "status": "unverified",
-          "checked_at": "2026-12-05",
-          "method": "Reviewed all fetched pages; no time estimates found."
-        }
-      ],
-      "last_checked": "2026-12-05",
-      "origin": {
-        "type": "ai-generated",
-        "agent_log": [
-          "query: Linear",
-          "normalized: name=Linear domain=None",
-          "composio managed lookup: not found",
-          "fetched https://linear.app/developers (1601 chars)",
-          "fetched https://linear.app/docs (1567 chars)",
-          "fetched https://linear.app/ (4197 chars)",
-          "fetched https://linear.app/download (873 chars)",
-          "fetched via llms.txt https://linear.app/developers/oauth-2-0-authentication.md",
-          "fetched via llms.txt https://linear.app/developers/oauth-actor-authorization.md",
-          "fetched via llms.txt https://linear.app/developers/oauth-app-manifests.md",
-          "using 4 pages for synthesis: https://linear.app/developers/oauth-2-0-authentication.md, https://linear.app/developers/oauth-actor-authorization.md, https://linear.app/developers/oauth-app-manifests.md, https://linear.app/developers"
-        ]
-      },
-      "reviewed_by": "none"
-    },
-    {
       "slug": "figma",
       "app_name": "Figma",
       "website": null,
@@ -1226,6 +1057,157 @@
           "fetched via llms.txt https://developers.figma.com/docs/rest-api/authentication/",
           "fetched via llms.txt https://developers.figma.com/docs/rest-api/scopes/",
           "using 2 pages for synthesis: https://developers.figma.com/docs/rest-api/authentication/, https://developers.figma.com/docs/rest-api/scopes/"
+        ]
+      },
+      "reviewed_by": "none"
+    },
+    {
+      "slug": "linear",
+      "app_name": "Linear",
+      "website": "https://linear.app",
+      "category": "Project management",
+      "composio_managed": false,
+      "composio_slug": null,
+      "summary": "Register a Linear OAuth app, configure its callback URL, and implement the authorization-code flow. Linear documents app creation and token renewal; approval requirements and review timelines are not published in the fetched pages.",
+      "difficulty": {
+        "tier": 2,
+        "why": "Linear documents self-service OAuth app creation, but the fetched pages do not establish whether production use requires approval.",
+        "by_scenario": [
+          {
+            "scenario": "User-authorized OAuth integration",
+            "tier": 2,
+            "note": "Configure an OAuth app and authorization-code exchange."
+          },
+          {
+            "scenario": "Workspace-installed app actor",
+            "tier": 2,
+            "note": "Use actor=app; authorization-code grants still require refresh-token renewal."
+          }
+        ]
+      },
+      "time": {
+        "hands_on": "Not published; estimate varies by implementation.",
+        "wait": "Not published.",
+        "total": "Not published; estimate varies by implementation."
+      },
+      "approval": {
+        "required_for_use": false,
+        "review": "Not published in the fetched pages; confirm in Linear’s app settings.",
+        "summary": "The docs describe creating an OAuth app but do not state whether approval is required for production use."
+      },
+      "console": "https://linear.app/settings/api/applications/new",
+      "docs": [
+        "https://linear.app/developers/oauth-2-0-authentication.md",
+        "https://linear.app/developers/oauth-actor-authorization.md",
+        "https://linear.app/developers/oauth-app-manifests.md"
+      ],
+      "prerequisites": [
+        {
+          "text": "A callback URL for the OAuth application.",
+          "blocking": true
+        },
+        {
+          "text": "Choose requested OAuth scopes and whether actions should use the user or app actor.",
+          "blocking": true
+        }
+      ],
+      "steps": [
+        {
+          "title": "Register the app",
+          "detail": "Create an OAuth2 application and configure its redirect callback URLs. A manifest can pre-populate the setup form.",
+          "owner": "human",
+          "link": "https://linear.app/settings/api/applications/new"
+        },
+        {
+          "title": "Implement authorization",
+          "detail": "Redirect users to Linear’s authorization endpoint with the client ID, callback URL, and requested scopes.",
+          "owner": "agent",
+          "link": "https://linear.app/developers/oauth-2-0-authentication.md"
+        },
+        {
+          "title": "Exchange and renew tokens",
+          "detail": "Implement the authorization-code exchange and refresh-token renewal; handle expired, revoked, or replaced credentials.",
+          "owner": "agent",
+          "link": "https://linear.app/developers/oauth-2-0-authentication.md"
+        },
+        {
+          "title": "Choose actor behavior",
+          "detail": "Use actor=app if mutations should appear as the app; otherwise actions use the authorizing user’s identity.",
+          "owner": "either",
+          "link": "https://linear.app/developers/oauth-actor-authorization.md"
+        },
+        {
+          "title": "Verify the integration",
+          "detail": "Test the callback, requested scopes, API operations, and token renewal against a suitable workspace.",
+          "owner": "either",
+          "link": null
+        }
+      ],
+      "gotchas": [
+        "Authorization-code access tokens last 24 hours by default and use refresh tokens.",
+        "actor=app changes action identity; it does not remove authorization-code refresh-token requirements.",
+        "Tokens may be revoked or replaced before expected expiry; handle authentication failures.",
+        "Linear recommends using a workspace dedicated to managing the OAuth app; workspace admins have access."
+      ],
+      "agent_split": {
+        "agent_can": [
+          "Draft a manifest and implement the OAuth exchange, refresh handling, and API calls.",
+          "Validate callback handling and link-check the documented setup."
+        ],
+        "human_must": [
+          "Create the app in Linear and configure its callback URLs.",
+          "Confirm any production approval requirements in Linear’s app settings."
+        ]
+      },
+      "evidence": [
+        {
+          "claim": "Linear supports OAuth 2.0 and instructs developers to create an OAuth2 application and configure callback URLs.",
+          "source_url": "https://linear.app/developers/oauth-2-0-authentication.md",
+          "source_type": "official-docs",
+          "status": "verified",
+          "checked_at": "2026-12-06",
+          "method": "Fetched page"
+        },
+        {
+          "claim": "Authorization-code access tokens last 24 hours by default and are renewed using refresh tokens.",
+          "source_url": "https://linear.app/developers/oauth-2-0-authentication.md",
+          "source_type": "official-docs",
+          "status": "verified",
+          "checked_at": "2026-12-06",
+          "method": "Fetched page"
+        },
+        {
+          "claim": "Linear recommends a dedicated workspace for managing the OAuth application because each admin user has access.",
+          "source_url": "https://linear.app/developers/oauth-2-0-authentication.md",
+          "source_type": "official-docs",
+          "status": "verified",
+          "checked_at": "2026-12-06",
+          "method": "Fetched page"
+        },
+        {
+          "claim": "The fetched pages do not establish whether production approval is required or provide review timelines.",
+          "source_url": null,
+          "source_type": "inference",
+          "status": "unverified",
+          "checked_at": "2026-12-06",
+          "method": "Reviewed fetched pages; absence is not proof of no approval"
+        }
+      ],
+      "last_checked": "2026-12-06",
+      "origin": {
+        "type": "ai-generated",
+        "agent_log": [
+          "query: linear",
+          "normalized: name=linear domain=None",
+          "composio managed lookup: not found",
+          "fetched https://linear.app/developers (1601 chars)",
+          "fetched https://linear.app/docs (1567 chars)",
+          "fetched https://linear.app/ (4105 chars)",
+          "fetched https://linear.app/ai (16365 chars)",
+          "fetched via llms.txt https://linear.app/developers/oauth-2-0-authentication.md",
+          "fetched via llms.txt https://linear.app/developers/oauth-actor-authorization.md",
+          "fetched via llms.txt https://linear.app/developers/oauth-app-manifests.md",
+          "using 4 pages for synthesis: https://linear.app/developers/oauth-2-0-authentication.md, https://linear.app/developers/oauth-actor-authorization.md, https://linear.app/developers/oauth-app-manifests.md, https://linear.app/developers"
         ]
       },
       "reviewed_by": "none"
